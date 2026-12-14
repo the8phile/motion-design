@@ -1,0 +1,39 @@
+@font-face { font-family: Poppins; font-weight: 400; src: url(../assets/fonts/Poppins-400.woff2) format("woff2"); }
+@font-face { font-family: Poppins; font-weight: 600; src: url(../assets/fonts/Poppins-600.woff2) format("woff2"); }
+@font-face { font-family: Poppins; font-weight: 700; src: url(../assets/fonts/Poppins-700.woff2) format("woff2"); }
+@font-face { font-family: Poppins; font-weight: 800; src: url(../assets/fonts/Poppins-800.woff2) format("woff2"); }
+@font-face { font-family: Inter; font-weight: 100 900; src: url(../assets/fonts/Inter-Variable.woff2) format("woff2"); }
+:root { --blue: #0D5EF4; --red: #EF2F3C; --navy: #0B1B3A; --white: #FFFFFF; --ink: #0B1B3A; }
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1080px; height: 1920px; overflow: hidden; }
+body { font-family: Poppins, sans-serif; color: var(--ink); position: relative; }
+.abs { position: absolute; }
+.headline { font-weight: 800; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1.02; }
+.headline .b { color: var(--blue); }
+
+/* the example CV page (shared by every theme) */
+.doc { width: 600px; height: 820px; background: #fff; border-radius: 10px; padding: 56px 54px; overflow: hidden; }
+.doc .name { font: 700 40px/1.1 Poppins; color: var(--navy); }
+.doc .role { font: 500 22px/1.3 Inter; color: #50607f; margin-top: 8px; }
+.doc .rule { height: 6px; width: 120px; background: var(--blue); margin: 26px 0 28px; border-radius: 3px; }
+.doc h4 { font: 700 19px/1 Poppins; letter-spacing: .12em; color: var(--navy); margin: 26px 0 14px; }
+.doc .l { height: 13px; border-radius: 7px; background: #dfe4ee; margin-bottom: 13px; }
+.doc .photo { position: absolute; right: 54px; top: 56px; width: 118px; height: 118px; border-radius: 50%; background: #e8ecf4; }
+.doc .ex { position: absolute; left: 54px; bottom: 30px; font: 600 18px/1 Inter; color: #8a96ad; letter-spacing: .04em; }
+
+/* the watermark tape, mid-peel (the new component) */
+.tape { position: absolute; left: -120px; top: 330px; width: 900px; height: 118px; transform: rotate(-24deg);
+  background: repeating-linear-gradient(90deg, rgba(13,94,244,.86) 0 300px, rgba(13,94,244,.80) 300px 302px);
+  color: #fff; font: 800 44px/118px Poppins; letter-spacing: .14em; white-space: nowrap; padding-left: 40px;
+  clip-path: polygon(0 0, 74% 0, 66% 100%, 0 100%); box-shadow: 0 10px 30px rgba(11,27,58,.25); }
+.curl { position: absolute; left: -120px; top: 330px; width: 900px; height: 118px; transform: rotate(-24deg); }
+.curl i { position: absolute; left: 593px; top: -2px; width: 150px; height: 122px;
+  background: linear-gradient(100deg, #cfdcfb 0%, #ffffff 38%, #9fbaf8 70%, #6f98f6 100%);
+  clip-path: polygon(8% 0, 100% 0, 30% 100%, 0 100%); transform: skewX(-8deg) translateY(-14px) rotate(-9deg);
+  box-shadow: 0 18px 30px rgba(11,27,58,.30); }
+
+.bubble { font: 500 30px/1.32 Inter; padding: 22px 28px; border-radius: 30px; max-width: 560px; }
+.bubble small { display: block; font: 600 20px/1 Inter; opacity: .65; margin-bottom: 8px; letter-spacing: .02em; }
+.student { position: absolute; }
+.logo { position: absolute; height: 64px; }
+.label { font: 600 20px/1 Inter; letter-spacing: .08em; text-transform: uppercase; }
