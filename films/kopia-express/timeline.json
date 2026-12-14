@@ -1,0 +1,122 @@
+{
+ "length": 45.0,
+ "fps": 30,
+ "vo": [
+  {
+   "at": 0.3,
+   "en": "CV due tomorrow… and no laptop?",
+   "fr": "Un CV pour demain… et pas d'ordinateur ?"
+  },
+  {
+   "at": 3.0,
+   "en": "And no shop is open?",
+   "fr": "Et aucune boutique ouverte ?"
+  },
+  {
+   "at": 4.95,
+   "en": "Just type \"express\" to Kopia on WhatsApp.",
+   "fr": "Écrivez simplement « express » à Kopia sur WhatsApp."
+  },
+  {
+   "at": 8.75,
+   "en": "We make your document for you, right in the chat.",
+   "fr": "On fait votre document pour vous, directement dans la discussion."
+  },
+  {
+   "at": 12.35,
+   "en": "Your CV, from a single voice note.",
+   "fr": "Votre CV, à partir d'une seule note vocale."
+  },
+  {
+   "at": 15.25,
+   "en": "A letter, from a simple text.",
+   "fr": "Une lettre, à partir d'un simple message."
+  },
+  {
+   "at": 17.75,
+   "en": "Handwritten pages, typed into Word or PDF.",
+   "fr": "Vos pages manuscrites, saisies en Word ou en PDF."
+  },
+  {
+   "at": 21.5,
+   "en": "Your defense PowerPoint, with your school's cover.",
+   "fr": "Votre PowerPoint de soutenance, avec la page de garde de votre école."
+  },
+  {
+   "at": 25.55,
+   "en": "And photos of your pages, as one clean PDF.",
+   "fr": "Et vos photos de pages, en un seul PDF propre."
+  },
+  {
+   "at": 29.35,
+   "en": "You see a preview first…",
+   "fr": "Vous voyez d'abord un aperçu…"
+  },
+  {
+   "at": 31.4,
+   "en": "…and you pay with MoMo or Orange Money only if you like it.",
+   "fr": "…et vous payez par MoMo ou Orange Money seulement s'il vous plaît."
+  },
+  {
+   "at": 36.55,
+   "en": "Kopia Express. Type \"express\" on WhatsApp.",
+   "fr": "Kopia Express. Écrivez « express » sur WhatsApp."
+  }
+ ],
+ "shots": [
+  [
+   "hook-a",
+   0.0
+  ],
+  [
+   "hook-b",
+   1.6
+  ],
+  [
+   "shop",
+   2.9
+  ],
+  [
+   "chat",
+   4.7
+  ],
+  [
+   "menu",
+   8.55
+  ],
+  [
+   "cv",
+   12.2
+  ],
+  [
+   "letter",
+   15.1
+  ],
+  [
+   "hand",
+   17.6
+  ],
+  [
+   "deck",
+   21.35
+  ],
+  [
+   "scan",
+   25.4
+  ],
+  [
+   "proof",
+   29.2
+  ],
+  [
+   "cta",
+   36.3
+  ],
+  [
+   "end",
+   40.6
+  ]
+ ],
+ "drop": 7.25,
+ "peel": 33.9
+}

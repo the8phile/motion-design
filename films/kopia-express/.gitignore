@@ -1,2 +1,7 @@
 theme-stills/placeholder/
 theme-stills/*.png
+assets/avatar/
+# the delivery MP4s show the student: held back until the owner OKs him in this public repo
+renders/
+# French preview pages made while checking stills
+_preview-*.html

@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=1080, height=1920">
+<title>Kopia Express (en)</title>
+<script src="assets/vendor/gsap.min.js"></script>
+<style>
+@font-face{font-family:Poppins;font-weight:500;src:url(assets/fonts/Poppins-600.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:600;src:url(assets/fonts/Poppins-600.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:700;src:url(assets/fonts/Poppins-700.woff2) format("woff2")}
+@font-face{font-family:Poppins;font-weight:800;src:url(assets/fonts/Poppins-800.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:100 900;src:url(assets/fonts/Inter-Variable.woff2) format("woff2")}
+:root{--blue:#0D5EF4;--red:#EF2F3C;--navy:#0B1B3A;--paper:#F6F2EA;--line:#dfe4ee;--mute:#5b6a88;--sans:Poppins,sans-serif;--ui:Inter,sans-serif}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:var(--paper)}
+#root{position:relative;width:1080px;height:1920px;overflow:hidden;background:var(--paper);font-family:var(--sans);color:var(--navy)}
+.abs{position:absolute}
+.full{position:absolute;left:0;top:0;width:1080px;height:1920px}
+.scene{position:absolute;left:0;top:0;width:1080px;height:1920px;opacity:0;visibility:hidden}
+#dots{position:absolute;left:-120px;top:-120px;width:1320px;height:2160px;z-index:0;
+  background-image:radial-gradient(#d6cebd 2.4px,transparent 2.7px);background-size:40px 40px}
+#cam{position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:1;transform-origin:540px 960px}
+
+/* headlines */
+.hl{position:absolute;left:80px;font-weight:800;text-transform:uppercase;letter-spacing:-.012em;line-height:1.0;white-space:nowrap}
+.hl .m{display:block;overflow:hidden;padding:0 0 .06em}
+.hl .w{display:inline-block}
+.b{color:var(--blue)}
+.kick{font:700 60px/1.1 var(--sans);text-transform:uppercase;letter-spacing:-.005em;white-space:nowrap}
+.arrow{display:inline-block;margin-left:.25em;color:var(--blue)}
+
+/* the student (one layer, poses swap with a squash) */
+#stu{position:absolute;left:130px;top:610px;width:820px;height:1310px;z-index:6;transform-origin:50% 100%}
+#stuIn{position:absolute;left:0;top:0;width:820px;height:1310px;transform-origin:50% 100%}
+#stu img{position:absolute;left:0;right:0;bottom:0;margin:0 auto;height:1310px;opacity:0}
+
+/* chat pieces */
+.bub{position:absolute;font:500 32px/1.34 var(--ui);padding:24px 30px;border-radius:32px}
+.bub.k{background:#fff;color:var(--navy);border-radius:32px 32px 32px 10px;box-shadow:0 14px 34px rgba(11,27,58,.12)}
+.bub.u{background:var(--blue);color:#fff;border-radius:32px 32px 10px 32px;box-shadow:0 14px 34px rgba(13,94,244,.25)}
+.bub small{display:block;font:700 20px/1 var(--ui);letter-spacing:.06em;opacity:.7;margin-bottom:10px;text-transform:uppercase}
+.chip{position:absolute;font:700 34px/1 var(--sans);padding:20px 28px;border-radius:999px;background:var(--blue);color:#fff;white-space:nowrap;box-shadow:0 12px 28px rgba(13,94,244,.3)}
+.chip.w{background:#fff;color:var(--navy);box-shadow:0 10px 26px rgba(11,27,58,.12)}
+.ex{position:absolute;font:700 18px/1 var(--ui);letter-spacing:.12em;color:#6d7789}
+
+/* the CV page (shared by scene 6 and the proof) */
+.doc{position:absolute;width:600px;height:820px;background:#fff;border-radius:12px;padding:56px 54px;overflow:hidden;box-shadow:0 30px 60px rgba(11,27,58,.16),0 4px 10px rgba(11,27,58,.06)}
+.doc .nm{font:700 40px/1.1 var(--sans);color:var(--navy)}
+.doc .ro{font:500 22px/1.3 var(--ui);color:var(--mute);margin-top:8px}
+.doc .ru{height:6px;width:120px;background:var(--blue);margin:24px 0 26px;border-radius:3px}
+.doc h4{font:700 19px/1 var(--sans);letter-spacing:.12em;color:var(--navy);margin:24px 0 14px}
+.doc .l{height:13px;border-radius:7px;background:var(--line);margin-bottom:13px}
+.doc .ph{position:absolute;right:54px;top:56px;width:118px;height:118px;border-radius:50%;background:#e8ecf4}
+.doc .ex{left:54px;bottom:30px}
+
+/* scene 3: shutter */
+#shop{position:absolute;left:330px;top:520px;width:690px;height:1040px}
+#shop .sign{position:absolute;left:0;top:0;width:690px;height:120px;background:var(--navy);border-radius:14px 14px 0 0;color:#fff;font:700 40px/120px var(--sans);text-align:center;letter-spacing:.08em}
+#shop .frame{position:absolute;left:0;top:120px;width:690px;height:920px;background:#c9c2b4;overflow:hidden}
+#shutter{position:absolute;left:0;top:0;width:690px;height:920px;
+  background:repeating-linear-gradient(180deg,#9aa3b2 0 34px,#7e8898 34px 38px,#b3bac6 38px 46px)}
+#closed{position:absolute;left:190px;top:520px;width:310px;height:120px;background:var(--red);color:#fff;border-radius:16px;font:800 52px/120px var(--sans);text-align:center;letter-spacing:.06em;transform-origin:50% -60px;box-shadow:0 14px 30px rgba(11,27,58,.25)}
+#closed:before,#closed:after{content:"";position:absolute;top:-60px;width:4px;height:62px;background:#3b4558}
+#closed:before{left:70px;transform:rotate(18deg)} #closed:after{right:70px;transform:rotate(-18deg)}
+.strip{position:absolute;left:0;width:1080px;height:241px;background:#ECE6DC;z-index:20}
+
+/* scene 4: chat */
+#chat{background:#ECE6DC}
+#chat .wall{position:absolute;inset:0;background-image:radial-gradient(rgba(11,27,58,.06) 3px,transparent 3.4px);background-size:56px 56px}
+#chat .head{position:absolute;left:0;top:0;width:1080px;height:250px;background:#fff;box-shadow:0 2px 0 rgba(11,27,58,.06)}
+#chat .av{position:absolute;left:120px;top:120px;width:96px;height:96px;border-radius:50%;background:#fff url(assets/brand/kopia-mark-blue.png) center/72px no-repeat;box-shadow:0 0 0 3px #e9eef9}
+#chat .nm{position:absolute;left:240px;top:136px;font:700 44px/1 var(--sans)}
+#chat .back{position:absolute;left:44px;top:146px;width:40px;height:40px;border-left:6px solid var(--navy);border-bottom:6px solid var(--navy);transform:rotate(45deg)}
+#chat .bar{position:absolute;left:40px;top:1560px;width:840px;height:120px;background:#fff;border-radius:60px;box-shadow:0 8px 20px rgba(11,27,58,.08)}
+#chat .ph{position:absolute;left:58px;top:36px;font:500 42px/48px var(--ui);color:#9aa4b8}
+#chat .ty{position:absolute;left:58px;top:36px;font:500 42px/48px var(--ui);color:var(--navy);white-space:nowrap}
+#chat .ty i{font-style:normal;opacity:0}
+#chat .caret{position:absolute;top:34px;width:4px;height:52px;background:var(--blue);left:58px}
+#send{position:absolute;left:900px;top:1560px;width:120px;height:120px;border-radius:50%;background:var(--blue);box-shadow:0 10px 24px rgba(13,94,244,.35)}
+#send:after{content:"";position:absolute;left:44px;top:34px;border-left:46px solid #fff;border-top:26px solid transparent;border-bottom:26px solid transparent}
+#sent{position:absolute;right:60px;top:1380px;font:500 46px/1 var(--ui);padding:30px 40px;border-radius:40px 40px 12px 40px;background:var(--blue);color:#fff}
+#flood{position:absolute;left:0;top:0;width:1080px;height:1920px;background:var(--blue);z-index:8;opacity:0}
+#rvlogo{position:absolute;left:190px;top:760px;width:700px;z-index:9;opacity:0}
+#rvtag{position:absolute;left:330px;top:1000px;z-index:9;opacity:0;background:#fff;color:var(--blue);font:800 84px/1 var(--sans);padding:26px 48px;border-radius:24px;letter-spacing:.04em}
+
+/* scene 5: menu */
+#menu .card{position:absolute;left:70px;top:260px;width:940px;background:#fff;border-radius:36px 36px 36px 12px;padding:40px 44px 44px;box-shadow:0 22px 50px rgba(11,27,58,.14)}
+#menu .card .who{font:700 28px/1 var(--ui);color:var(--blue);letter-spacing:.06em;margin-bottom:16px}
+#menu .card p{font:500 37px/1.36 var(--ui);color:var(--navy);margin-bottom:12px}
+#menu .card p b{font-weight:800}
+#menu .card .it{position:relative;font:600 37px/1.32 var(--ui);color:var(--navy);padding:9px 14px;margin:2px -14px;border-radius:14px}
+#menu .card .it .hi{position:absolute;inset:0;border-radius:14px;background:rgba(13,94,244,.14);transform-origin:0 50%;transform:scaleX(0)}
+#menu .card .it span{position:relative}
+
+/* scene 6: voice note */
+#vn{position:absolute;left:250px;top:560px;width:760px;height:150px;border-radius:44px 44px 12px 44px;background:var(--blue);box-shadow:0 16px 34px rgba(13,94,244,.3)}
+#vn .play{position:absolute;left:44px;top:47px;border-left:44px solid #fff;border-top:28px solid transparent;border-bottom:28px solid transparent}
+#vn .len{position:absolute;right:40px;top:58px;font:600 30px/1 var(--ui);color:#cfe0ff}
+.bar6{position:absolute;width:10px;border-radius:5px;background:#fff}
+.v2l{position:absolute;height:13px;border-radius:7px;background:#fff;transform-origin:0 0;z-index:3}
+
+/* scene 7: letter */
+#ltmsg{position:absolute;left:150px;top:520px;width:800px;transform-origin:50% 0}
+#letter{position:absolute;left:200px;top:760px;width:680px;height:900px;background:#fff;border-radius:10px;padding:60px 64px;box-shadow:0 30px 60px rgba(11,27,58,.16);transform-origin:50% 0}
+#letter .from{font:700 30px/1.2 var(--sans)}
+#letter .gl{height:12px;border-radius:6px;background:var(--line);margin-bottom:14px}
+#letter .to{font:600 24px/1.3 var(--ui);color:var(--mute);margin:26px 0 8px;text-align:right}
+#letter .ob{font:700 26px/1.3 var(--ui);margin:22px 0 18px}
+#letter .dear{font:500 26px/1.3 var(--ui);margin-bottom:18px}
+#letter svg{position:absolute;left:380px;top:690px}
+#letter .sn{position:absolute;left:400px;top:790px;font:600 24px/1 var(--ui)}
+#letter .ex{left:64px;bottom:34px}
+
+/* scene 8: handwriting */
+#s8bg{position:absolute;inset:0;background:#E8EEFA}
+#photo{position:absolute;left:220px;top:700px;width:640px;height:840px;border-radius:12px;overflow:hidden;box-shadow:0 26px 56px rgba(11,27,58,.2);background:#fbfaf6}
+#photo .ruled{position:absolute;inset:0;background:repeating-linear-gradient(180deg,transparent 0 63px,#c7d6ee 63px 66px);background-position:0 40px}
+#photo .marg{position:absolute;left:90px;top:0;width:3px;height:100%;background:#e7b9bc}
+#typed{position:absolute;inset:0;background:#fff;padding:70px 64px}
+#typed .tt{font:700 34px/1.2 var(--sans);margin-bottom:26px}
+#typed .l{height:13px;border-radius:7px;background:var(--line);margin-bottom:15px}
+#scanbar{position:absolute;left:-20px;width:680px;height:10px;background:var(--blue);box-shadow:0 0 30px 10px rgba(13,94,244,.45);border-radius:5px}
+
+/* scene 9: deck */
+#s9bg{position:absolute;inset:0;background:var(--navy)}
+.sl{position:absolute;left:160px;top:820px;width:760px;height:428px;background:#fff;border-radius:16px;overflow:hidden;box-shadow:0 30px 60px rgba(0,0,0,.35);transform-origin:50% 100%}
+.sl .t{position:absolute;left:48px;top:44px;font:700 34px/1.1 var(--sans);color:var(--navy)}
+.sl .bars i{position:absolute;bottom:60px;width:70px;border-radius:8px 8px 0 0;background:var(--blue)}
+.sl .lines i{position:absolute;left:48px;height:12px;border-radius:6px;background:var(--line)}
+#cover .kk{position:absolute;left:0;top:118px;width:760px;text-align:center;font:700 20px/1 var(--ui);letter-spacing:.16em;color:var(--blue)}
+#cover .tt{position:absolute;left:70px;top:160px;width:620px;text-align:center;font:800 40px/1.15 var(--sans);color:var(--navy)}
+#cover .by{position:absolute;left:0;top:330px;width:760px;text-align:center;font:500 22px/1 var(--ui);color:var(--mute)}
+#cover .lg{position:absolute;top:30px;width:74px;height:74px;border-radius:50%;border:3px dashed #9aa6bd;font:700 14px/68px var(--ui);color:#6d7789;text-align:center;letter-spacing:.08em}
+#cover .band{position:absolute;left:0;bottom:0;width:760px;height:18px;background:var(--blue)}
+
+/* scene 10: scan */
+.pp{position:absolute;left:200px;top:640px;width:680px;height:900px;border-radius:6px;transform-origin:50% 50%}
+.pp .tbl{position:absolute;inset:-54px;border-radius:14px;background:linear-gradient(135deg,#9a7752 0%,#7a5a3c 55%,#694b31 100%);box-shadow:0 24px 50px rgba(11,27,58,.25)}
+.pp .pg{position:absolute;inset:0;background:#fff;border-radius:4px;padding:72px 64px;box-shadow:0 18px 40px rgba(11,27,58,.12)}
+.pp .pg i{display:block;height:14px;border-radius:7px;background:#d7dce6;margin-bottom:20px}
+.pp .pg b{display:block;height:20px;width:55%;border-radius:8px;background:#b8c2d4;margin-bottom:28px}
+#pdf{position:absolute;left:600px;top:575px;opacity:0;background:var(--red);color:#fff;font:800 44px/1 var(--sans);padding:22px 30px;border-radius:16px;z-index:5}
+
+/* scene 11: proof */
+.tape{position:absolute;left:-150px;top:330px;width:980px;height:118px;transform:rotate(-24deg);transform-origin:0 50%;overflow:visible;opacity:.9}
+.tape .t{position:absolute;inset:0;background:#0D5EF4;color:#fff;font:800 44px/118px var(--sans);letter-spacing:.14em;white-space:nowrap;padding-left:40px;box-shadow:0 10px 30px rgba(11,27,58,.25)}
+.tape .c{position:absolute;top:-6px;left:820px;width:150px;height:130px;background:linear-gradient(100deg,#cfdcfb 0%,#fff 38%,#9fbaf8 70%,#6f98f6 100%);clip-path:polygon(10% 0,100% 0,28% 100%,0 100%);box-shadow:0 18px 30px rgba(11,27,58,.3);opacity:0}
+#glint{position:absolute;left:-300px;top:0;width:220px;height:820px;background:linear-gradient(90deg,transparent,rgba(255,255,255,.95),transparent);transform:skewX(-18deg)}
+
+/* scene 12: CTA */
+#s12bg{position:absolute;inset:0;background:var(--blue)}
+#s12 .hl{color:#fff}
+#s12 .soft{color:#BFD3FF}
+#wacard{position:absolute;left:80px;top:600px;width:920px;height:250px;background:#fff;border-radius:40px;box-shadow:0 24px 50px rgba(0,0,0,.22)}
+#wacard .lb{position:absolute;left:56px;top:50px;font:700 26px/1 var(--ui);letter-spacing:.12em;color:var(--blue);text-transform:uppercase}
+#wacard .num{position:absolute;left:52px;top:100px;font:800 86px/1 var(--sans);color:var(--navy);white-space:nowrap}
+#wacard .num i{font-style:normal;display:inline-block}
+#bar12{position:absolute;left:80px;top:890px;width:780px;height:120px;background:#fff;border-radius:60px}
+#bar12 .ty{position:absolute;left:58px;top:36px;font:500 42px/48px var(--ui);color:var(--navy)}
+#bar12 .ty i{font-style:normal;opacity:0}
+#send12{position:absolute;left:880px;top:890px;width:120px;height:120px;border-radius:50%;background:var(--navy)}
+#send12:after{content:"";position:absolute;left:44px;top:34px;border-left:46px solid #fff;border-top:26px solid transparent;border-bottom:26px solid transparent}
+
+/* scene 13: end card + the text mask */
+#mask13{position:absolute;left:0;top:0;width:1080px;height:1920px;z-index:30;opacity:0}
+#s13 .logo{position:absolute;left:215px;top:470px;width:650px}
+#s13 .tag{position:absolute;left:375px;top:700px;background:var(--blue);color:#fff;font:800 62px/1 var(--sans);padding:22px 40px;border-radius:20px;letter-spacing:.04em}
+#s13 .line{position:absolute;left:0;width:1080px;text-align:center;white-space:nowrap}
+#s13 .l1{top:880px;font:600 44px/1.2 var(--sans);color:var(--navy)}
+#s13 .l2{top:970px;font:700 50px/1.2 var(--sans);color:var(--navy)}
+#s13 .l2 small{font:700 30px/1 var(--ui);letter-spacing:.12em;color:var(--mute);margin-right:16px;text-transform:uppercase}
+#s13 .l3{top:1050px;font:800 70px/1.2 var(--sans);color:var(--blue)}
+</style>
+</head>
+<body>
+<div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1920" data-duration="45">
+  <audio id="mix" src="audio/mix-en.wav" data-start="0" data-duration="45"></audio>
+  <div id="dots"></div>
+  <div id="cam">
+
+    <!-- 1-3 · hook -->
+    <div class="scene" id="s1">
+      <svg id="nolap" class="abs" style="left:70px;top:720px" width="240" height="200" viewBox="0 0 240 200">
+        <rect x="40" y="30" width="160" height="104" rx="10" fill="none" stroke="#0B1B3A" stroke-width="10"/>
+        <path d="M18 150 H222 L206 172 H34 Z" fill="#0B1B3A"/>
+        <line id="slash" x1="20" y1="10" x2="220" y2="190" stroke="#EF2F3C" stroke-width="16" stroke-linecap="round"/>
+      </svg>
+      <div class="hl fit" id="h1" data-layout-allow-overlap data-max="920" style="top:230px;font-size:132px">
+        <span class="m"><span class="w" id="h1a">CV due</span></span>
+        <span class="m"><span class="w b" id="h1b" data-layout-allow-overlap>tomorrow</span><span class="w" id="h1q" data-layout-allow-overlap>?</span></span>
+      </div>
+      <div class="hl fit" id="h2" data-max="920" style="top:250px;font-size:150px">
+        <span class="m"><span class="w" id="h2w">No laptop</span><span class="w" id="h2q">?</span></span>
+      </div>
+    </div>
+    <div class="scene" id="s3">
+      <div id="shop"><div class="sign">PRINT · COPY</div><div class="frame"><div id="shutter"></div><div id="closed">CLOSED</div></div></div>
+      <div class="hl fit" id="h3" data-max="920" style="top:230px;font-size:132px">
+        <span class="m"><span class="w" id="h3a">No shop</span></span>
+        <span class="m"><span class="w b" id="h3b">open?</span></span>
+      </div>
+    </div>
+
+    <!-- 4 · chat, the reveal -->
+    <div class="scene" id="chat">
+      <div class="wall"></div>
+      <div class="head"><div class="back"></div><div class="av"></div><div class="nm">KOPIA</div></div>
+      <div class="hl fit" id="h4" data-max="920" style="top:780px;font-size:170px"><span class="m"><span class="w" id="h4w">Just type</span></span></div>
+      <svg class="abs" id="arr4" style="left:440px;top:1050px" width="200" height="240" viewBox="0 0 200 240"><path d="M70 0 H130 V140 H190 L100 236 L10 140 H70 Z" fill="#0D5EF4"/></svg>
+      <div class="bar"><div class="ph" id="ph4">Message</div><div class="ty" id="ty4"></div><div class="caret" id="caret4"></div></div>
+      <div id="send"></div>
+      <div id="sent">express</div>
+      <div id="flood"></div>
+      <img id="rvlogo" src="assets/brand/kopia-logo-white.png" alt="KOPIA">
+      <div id="rvtag">EXPRESS</div>
+    </div>
+
+    <!-- 5 · the real Express menu -->
+    <div class="scene" id="menu">
+      <div class="card">
+        <div class="who">KOPIA</div>
+        <p id="mt"><b>KOPIA Express</b>: we make your document here on WhatsApp. You see a preview first and pay only if you like it.</p>
+        <div class="it" id="mi1"><div class="hi"></div><span>1) Photo or handwriting to Word/PDF (300 FCFA a page)</span></div>
+        <div class="it" id="mi2"><div class="hi"></div><span>2) Letter from your text or voice note (300 FCFA)</span></div>
+        <div class="it" id="mi3"><div class="hi" id="hi3"></div><span>3) CV (700 FCFA)</span></div>
+        <div class="it" id="mi4"><div class="hi"></div><span>4) PowerPoint (1000 FCFA)</span></div>
+        <div class="it" id="mi5"><div class="hi"></div><span>5) Scan a document to PDF (from 100 FCFA)</span></div>
+      </div>
+    </div>
+
+    <!-- 6 · CV from a voice note -->
+    <div class="scene" id="s6">
+      <div class="abs" id="k6" style="left:80px;top:230px"><div class="kick">A voice note<span class="arrow">→</span></div></div>
+      <div class="hl fit" id="h6" data-max="920" style="top:310px;font-size:140px"><span class="m"><span class="w b" id="h6w">Your CV</span></span></div>
+      <div id="vn"><div class="play"></div><div id="wave"></div><div class="len">0:42</div></div>
+      <div class="doc" id="doc6" style="left:240px;top:800px">
+        <div class="ph"></div><div class="nm">Nadia Ekane</div><div class="ro">HND Accounting · Buea</div><div class="ru"></div>
+        <h4>PROFILE</h4><div class="l s6l" style="width:96%"></div><div class="l s6l" style="width:88%"></div><div class="l s6l" style="width:62%"></div>
+        <h4>EDUCATION</h4><div class="l s6l" style="width:80%"></div><div class="l s6l" style="width:70%"></div>
+        <h4>EXPERIENCE</h4><div class="l s6l" style="width:92%"></div><div class="l s6l" style="width:84%"></div><div class="l s6l" style="width:55%"></div>
+        <div class="ex">EXAMPLE</div>
+      </div>
+      <div id="v2l"></div>
+      <div class="chip" id="p6" style="left:640px;top:760px">700 FCFA</div>
+    </div>
+
+    <!-- 7 · a letter from a text -->
+    <div class="scene" id="s7">
+      <div class="abs" id="k7" style="left:80px;top:230px"><div class="kick">A text<span class="arrow">→</span></div></div>
+      <div class="hl fit" id="h7" data-max="920" style="top:310px;font-size:140px"><span class="m"><span class="w b" id="h7w">A letter</span></span></div>
+      <div class="bub u" id="ltmsg">Letter to the Head of Department: I ask for my transcript for a job application. Paul Mbah</div>
+      <div id="letter">
+        <div class="from">Paul Mbah</div><div class="gl" style="width:40%;margin-top:14px"></div><div class="gl" style="width:30%"></div>
+        <div class="to">To the Head of Department</div>
+        <div class="ob">Request for a transcript</div><div class="dear">Dear Sir,</div>
+        <div class="gl" style="width:98%"></div><div class="gl" style="width:94%"></div><div class="gl" style="width:97%"></div><div class="gl" style="width:72%"></div>
+        <div class="gl" style="width:95%;margin-top:26px"></div><div class="gl" style="width:60%"></div>
+        <svg width="220" height="90" viewBox="0 0 220 90"><path id="sig" d="M6 60 C 30 10, 46 10, 44 52 S 70 80, 86 40 S 110 10, 118 50 S 150 70, 170 30 S 200 40, 214 52" fill="none" stroke="#0B1B3A" stroke-width="5" stroke-linecap="round"/></svg>
+        <div class="sn">Paul Mbah</div>
+        <div class="ex">EXAMPLE</div>
+      </div>
+      <div class="chip" id="p7" style="left:700px;top:720px">300 FCFA</div>
+    </div>
+
+    <!-- 8 · handwriting to Word/PDF -->
+    <div class="scene" id="s8">
+      <div id="s8bg"></div>
+      <div class="abs" id="k8" style="left:80px;top:230px"><div class="kick">Handwriting<span class="arrow">→</span></div></div>
+      <div class="hl fit" id="h8" data-max="920" style="top:310px;font-size:140px"><span class="m"><span class="w b" id="h8w">Word / PDF</span></span></div>
+      <div id="photo">
+        <div class="ruled"></div><div class="marg"></div>
+        <svg id="hand" class="abs" style="left:0;top:0" width="640" height="840"></svg>
+        <div id="typed"><div class="tt">Nadia Ekane</div></div>
+        <div id="scanbar"></div>
+      </div>
+      <div class="chip w" id="c8a" style="left:640px;top:1480px">DOCX</div>
+      <div class="chip w" id="c8b" style="left:840px;top:1480px">PDF</div>
+      <div class="chip" id="p8" style="left:150px;top:1480px">300 FCFA / page</div>
+    </div>
+
+    <!-- 9 · the defense deck -->
+    <div class="scene" id="s9">
+      <div id="s9bg"></div>
+      <div class="abs" id="k9" style="left:80px;top:230px"><div class="kick" style="color:#fff">Your defense</div></div>
+      <div class="hl fit" id="h9" data-max="920" style="top:310px;font-size:140px"><span class="m"><span class="w b" id="h9w">PowerPoint</span></span></div>
+      <div class="sl" id="sl4"><div class="t">Results</div><div class="bars"><i style="left:80px;height:120px"></i><i style="left:180px;height:180px"></i><i style="left:280px;height:240px"></i><i style="left:380px;height:200px"></i></div></div>
+      <div class="sl" id="sl3"><div class="t">Method</div><div class="lines"><i style="top:130px;width:600px"></i><i style="top:170px;width:540px"></i><i style="top:210px;width:610px"></i><i style="top:250px;width:380px"></i></div></div>
+      <div class="sl" id="sl2"><div class="t">Problem</div><div class="lines"><i style="top:130px;width:620px"></i><i style="top:170px;width:500px"></i><i style="top:210px;width:580px"></i></div></div>
+      <div class="sl" id="cover" data-layout-allow-overlap><div class="lg" style="left:30px">LOGO</div><div class="lg" style="right:30px">LOGO</div>
+        <div class="kk" data-layout-allow-overlap>FINAL-YEAR DEFENSE</div><div class="tt" data-layout-allow-overlap>Mobile money and small shops in Buea</div><div class="by">Presented by Paul Mbah</div><div class="band"></div></div>
+      <div class="chip" id="p9" style="left:620px;top:1420px">1 000 FCFA</div>
+      <div class="ex" id="ex9" style="left:170px;top:1430px;color:#8ea0c4">EXAMPLE</div>
+    </div>
+
+    <!-- 10 · photos to one clean PDF -->
+    <div class="scene" id="s10">
+      <div class="abs" id="k10" style="left:80px;top:230px"><div class="kick">Photos<span class="arrow">→</span></div></div>
+      <div class="hl fit" id="h10" data-max="920" style="top:310px;font-size:140px"><span class="m"><span class="w b" id="h10w">One clean PDF</span></span></div>
+      <div class="pp" id="pp4"><div class="tbl"></div><div class="pg"><b></b><i style="width:100%"></i><i style="width:92%"></i><i style="width:100%"></i><i style="width:74%"></i><i style="width:100%"></i><i style="width:88%"></i><i style="width:96%"></i><i style="width:60%"></i><i style="width:100%"></i><i style="width:94%"></i><i style="width:82%"></i><i style="width:100%"></i><i style="width:70%"></i></div></div>
+      <div class="pp" id="pp3"><div class="tbl"></div><div class="pg"><b></b><i style="width:96%"></i><i style="width:100%"></i><i style="width:84%"></i><i style="width:100%"></i><i style="width:66%"></i><i style="width:100%"></i><i style="width:90%"></i><i style="width:100%"></i><i style="width:78%"></i><i style="width:100%"></i><i style="width:92%"></i><i style="width:58%"></i><i style="width:100%"></i></div></div>
+      <div class="pp" id="pp2"><div class="tbl"></div><div class="pg"><b></b><i style="width:100%"></i><i style="width:80%"></i><i style="width:100%"></i><i style="width:94%"></i><i style="width:100%"></i><i style="width:72%"></i><i style="width:100%"></i><i style="width:88%"></i><i style="width:100%"></i><i style="width:64%"></i><i style="width:96%"></i><i style="width:100%"></i><i style="width:84%"></i></div></div>
+      <div class="pp" id="pp1"><div class="tbl"></div><div class="pg"><b></b><i style="width:90%"></i><i style="width:100%"></i><i style="width:100%"></i><i style="width:76%"></i><i style="width:100%"></i><i style="width:94%"></i><i style="width:68%"></i><i style="width:100%"></i><i style="width:86%"></i><i style="width:100%"></i><i style="width:100%"></i><i style="width:74%"></i><i style="width:92%"></i></div></div>
+      <div id="pdf">PDF · 4 pages</div>
+      <div class="chip" id="p10" style="left:120px;top:1600px">from 100 FCFA</div>
+    </div>
+
+    <!-- 11 · proof: see it first, pay, the watermark peels off -->
+    <div class="scene" id="s11">
+      <div class="hl fit" id="h11" data-max="900" style="top:200px;font-size:116px">
+        <span class="m"><span class="w" id="h11a">See it</span> <span class="w b" id="h11b">first.</span></span>
+      </div>
+      <div class="abs" id="sub11" style="left:84px;top:340px;font:600 44px/1.2 var(--sans);color:#33415f;white-space:nowrap">Pay only if you like it.</div>
+      <div class="doc" id="doc11" data-layout-allow-overlap data-layout-allow-occlusion data-layout-allow-overflow style="left:56px;top:470px">
+        <div class="ph"></div><div class="nm">Nadia Ekane</div><div class="ro">HND Accounting · Buea</div><div class="ru"></div>
+        <h4>PROFILE</h4><div class="l" style="width:96%"></div><div class="l" style="width:88%"></div><div class="l" style="width:62%"></div>
+        <h4>EDUCATION</h4><div class="l" style="width:80%"></div><div class="l" style="width:70%"></div>
+        <h4>EXPERIENCE</h4><div class="l" style="width:92%"></div><div class="l" style="width:84%"></div><div class="l" style="width:55%"></div>
+        <h4>SKILLS</h4><div class="l" style="width:66%"></div>
+        <div class="ex">EXAMPLE</div>
+        <div id="glint"></div>
+        <div class="tape" id="tape" data-layout-allow-overlap data-layout-allow-occlusion><div class="t" id="tapeT" data-layout-allow-overlap data-layout-allow-occlusion data-layout-allow-overflow>PREVIEW · PREVIEW · PREVIEW · PREVIEW · PREVIEW</div><div class="c" id="curl"></div></div>
+      </div>
+      <div class="bub k" id="b11k" style="left:600px;top:470px;width:410px"><small>KOPIA</small>Preview of your CV (watermarked). Pay 700 FCFA?</div>
+      <div class="bub u" id="b11u" style="left:80px;top:1330px"><small>MTN MoMo</small>Paid ✓</div>
+      <div class="chip" id="done11" style="left:80px;top:1480px">Clean CV sent ✓</div>
+    </div>
+
+    <!-- 12 · CTA -->
+    <div class="scene" id="s12">
+      <div id="s12bg"></div>
+      <div class="hl fit" id="h12" data-max="920" style="top:190px;font-size:120px">
+        <span class="m"><span class="w" id="h12a">Type</span></span>
+        <span class="m"><span class="w" id="h12b">“express”</span></span>
+        <span class="m"><span class="w soft" id="h12c" style="font-size:.6em">on WhatsApp</span></span>
+      </div>
+      <div id="wacard"><div class="lb">WhatsApp</div><div class="num" id="num12"></div></div>
+      <div id="bar12"><div class="ty" id="ty12"></div></div>
+      <div id="send12"></div>
+    </div>
+
+    <!-- 13 · end card -->
+    <div class="scene" id="s13">
+      <img class="logo" id="lg13" src="assets/brand/kopia-logo-blue.png" alt="KOPIA">
+      <div class="tag" id="tag13">EXPRESS</div>
+      <div class="line l1" id="e1">Your document, made on WhatsApp.</div>
+      <div class="line l2" id="e2"><small>WhatsApp</small>+237 654 359 222</div>
+      <div class="line l3" id="e3">kopia.online</div>
+    </div>
+
+    <div class="strip" id="st0" style="top:0;opacity:0"></div><div class="strip" id="st1" style="top:240px;opacity:0"></div>
+    <div class="strip" id="st2" style="top:480px;opacity:0"></div><div class="strip" id="st3" style="top:720px;opacity:0"></div>
+    <div class="strip" id="st4" style="top:960px;opacity:0"></div><div class="strip" id="st5" style="top:1200px;opacity:0"></div>
+    <div class="strip" id="st6" style="top:1440px;opacity:0"></div><div class="strip" id="st7" style="top:1680px;opacity:0"></div>
+  </div>
+
+  <div id="stu"><div id="stuIn">
+    <img id="p_shocked" src="assets/avatar/shocked.png" alt="">
+    <img id="p_shrug" src="assets/avatar/shrug.png" alt="">
+    <img id="p_point" src="assets/avatar/point.png" alt="">
+    <img id="p_crossed" src="assets/avatar/crossed.png" alt="">
+    <img id="p_thumbs" src="assets/avatar/thumbs.png" alt="">
+    <img id="p_wink" src="assets/avatar/wink.png" alt="">
+    <img id="p_wave" src="assets/avatar/wave.png" alt="">
+  </div></div>
+
+  <svg id="mask13" viewBox="0 0 1080 1920" width="1080" height="1920">
+    <defs><mask id="m13"><rect width="1080" height="1920" fill="#fff"/>
+      <text id="mtext" x="540" y="1060" text-anchor="middle" font-family="Poppins" font-weight="800" font-size="230" fill="#000">EXPRESS</text></mask></defs>
+    <rect id="mblue" width="1080" height="1920" fill="#0D5EF4" mask="url(#m13)"/>
+  </svg>
+</div>
+
+<script>
+// Build the timeline only once the fonts are in: headline fitting and the mask's letter positions are measured.
+Promise.all(["800 100px Poppins", "700 100px Poppins", "600 40px Poppins", "500 40px Inter", "700 40px Inter"].map((f) => document.fonts.load(f)))
+  .then(() => document.fonts.ready)
+  .then(function () {
+  const S = {"lang": "en", "h1a": "CV due", "h1b": "tomorrow", "q": "?", "h2": "No laptop", "h3a": "No shop", "h3b": "open?", "closed": "CLOSED", "typed": "express", "chatname": "KOPIA", "msgph": "Message", "menu_title": "<b>KOPIA Express</b>: we make your document here on WhatsApp. You see a preview first and pay only if you like it.", "m1": "1) Photo or handwriting to Word/PDF (300 FCFA a page)", "m2": "2) Letter from your text or voice note (300 FCFA)", "m3": "3) CV (700 FCFA)", "m4": "4) PowerPoint (1000 FCFA)", "m5": "5) Scan a document to PDF (from 100 FCFA)", "cv_a": "A voice note", "cv_b": "Your CV", "cv_price": "700 FCFA", "lt_a": "A text", "lt_b": "A letter", "lt_price": "300 FCFA", "lt_msg": "Letter to the Head of Department: I ask for my transcript for a job application. Paul Mbah", "lt_to": "To the Head of Department", "lt_obj": "Request for a transcript", "lt_dear": "Dear Sir,", "lt_sign": "Paul Mbah", "hw_a": "Handwriting", "hw_b": "Word / PDF", "hw_price": "300 FCFA / page", "dk_a": "Your defense", "dk_b": "PowerPoint", "dk_price": "1 000 FCFA", "dk_kicker": "FINAL-YEAR DEFENSE", "dk_title": "Mobile money and small shops in Buea", "dk_by": "Presented by Paul Mbah", "dk_logo": "LOGO", "dk_s2": "Problem", "dk_s3": "Method", "dk_s4": "Results", "sc_a": "Photos", "sc_b": "One clean PDF", "sc_price": "from 100 FCFA", "sc_pages": "4 pages", "pf_a": "See it", "pf_b": "first.", "pf_c": "Pay only if you like it.", "tape": "PREVIEW · PREVIEW · PREVIEW · PREVIEW · PREVIEW", "pf_k": "Preview of your CV (watermarked). Pay 700 FCFA?", "pf_u_k": "MTN MoMo", "pf_u": "Paid ✓", "pf_done": "Clean CV sent ✓", "cta_a": "Type", "cta_b": "“express”", "cta_c": "on WhatsApp", "wa": "WhatsApp", "num": "+237 654 359 222", "end_line": "Your document, made on WhatsApp.", "url": "kopia.online", "example": "EXAMPLE", "cv_name": "Nadia Ekane", "cv_role": "HND Accounting · Buea", "cv_h1": "PROFILE", "cv_h2": "EDUCATION", "cv_h3": "EXPERIENCE", "cv_h4": "SKILLS", "vn_len": "0:42", "ch_a": "Just type", "shop_sign": "PRINT · COPY"};
+  const T = {"length": 45.0, "fps": 30, "vo": [{"at": 0.3, "en": "CV due tomorrow… and no laptop?", "fr": "Un CV pour demain… et pas d'ordinateur ?"}, {"at": 3.0, "en": "And no shop is open?", "fr": "Et aucune boutique ouverte ?"}, {"at": 4.95, "en": "Just type \"express\" to Kopia on WhatsApp.", "fr": "Écrivez simplement « express » à Kopia sur WhatsApp."}, {"at": 8.75, "en": "We make your document for you, right in the chat.", "fr": "On fait votre document pour vous, directement dans la discussion."}, {"at": 12.35, "en": "Your CV, from a single voice note.", "fr": "Votre CV, à partir d'une seule note vocale."}, {"at": 15.25, "en": "A letter, from a simple text.", "fr": "Une lettre, à partir d'un simple message."}, {"at": 17.75, "en": "Handwritten pages, typed into Word or PDF.", "fr": "Vos pages manuscrites, saisies en Word ou en PDF."}, {"at": 21.5, "en": "Your defense PowerPoint, with your school's cover.", "fr": "Votre PowerPoint de soutenance, avec la page de garde de votre école."}, {"at": 25.55, "en": "And photos of your pages, as one clean PDF.", "fr": "Et vos photos de pages, en un seul PDF propre."}, {"at": 29.35, "en": "You see a preview first…", "fr": "Vous voyez d'abord un aperçu…"}, {"at": 31.4, "en": "…and you pay with MoMo or Orange Money only if you like it.", "fr": "…et vous payez par MoMo ou Orange Money seulement s'il vous plaît."}, {"at": 36.55, "en": "Kopia Express. Type \"express\" on WhatsApp.", "fr": "Kopia Express. Écrivez « express » sur WhatsApp."}], "shots": [["hook-a", 0.0], ["hook-b", 1.6], ["shop", 2.9], ["chat", 4.7], ["menu", 8.55], ["cv", 12.2], ["letter", 15.1], ["hand", 17.6], ["deck", 21.35], ["scan", 25.4], ["proof", 29.2], ["cta", 36.3], ["end", 40.6]], "drop": 7.25, "peel": 33.9};
+  // ---------- deterministic helpers ----------
+  let seed = 11;
+  const rnd = () => { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; };
+  const $ = (q) => document.querySelector(q);
+
+  // fit headlines to their width (measured once, before the timeline exists)
+  document.querySelectorAll(".fit").forEach((el) => {
+    const max = +el.dataset.max; let fs = parseFloat(el.style.fontSize);
+    while (el.scrollWidth > max && fs > 40) { fs -= 2; el.style.fontSize = fs + "px"; }
+  });
+
+  // waveform bars (scene 6) + the 8 bars that become CV lines
+  const wave = $("#wave"); let wh = ""; const bars = [];
+  for (let i = 0; i < 30; i++) {
+    const h = 18 + Math.round(rnd() * 62), x = 120 + i * 18, y = 75 - h / 2;
+    bars.push({ x, y, h }); wh += `<div class="bar6" style="left:${x}px;top:${y}px;height:${h}px"></div>`;
+  }
+  wave.innerHTML = wh;
+  const lineSlots = [];
+  document.querySelectorAll("#doc6 .s6l").forEach((l) => lineSlots.push(l));
+
+  // handwriting (scene 8): wobbly pencil lines, seeded
+  const hand = $("#hand"); let hp = "";
+  for (let r = 0; r < 10; r++) {
+    const y = 128 + r * 66, len = r === 0 ? 300 : 380 + rnd() * 120;
+    let d = `M120 ${y}`;
+    for (let x = 120; x < 120 + len; x += 22) d += ` q 11 ${-10 - rnd() * 14} 22 ${rnd() * 6 - 3}`;
+    hp += `<path d="${d}" fill="none" stroke="#2b3550" stroke-width="${r === 0 ? 6 : 4.5}" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>`;
+  }
+  hand.innerHTML = hp;
+  let th = '<div class="tt">' + S.cv_name + "</div>";
+  for (let r = 0; r < 11; r++) th += `<div class="l" style="width:${70 + Math.round(rnd() * 28)}%"></div>`;
+  $("#typed").innerHTML = th;
+
+  // the phone number, one span per character (number tick)
+  $("#num12").innerHTML = S.num.split("").map((c) => `<i>${c === " " ? "&nbsp;" : c}</i>`).join("");
+  // typed words, one span per letter
+  const letters = (sel, word) => { $(sel).innerHTML = word.split("").map((c) => `<i>${c}</i>`).join(""); };
+  letters("#ty4", S.typed); letters("#ty12", S.typed);
+
+  const sig = $("#sig"); const sl = sig.getTotalLength(); sig.style.strokeDasharray = sl; sig.style.strokeDashoffset = sl;
+  const slash = $("#slash"); const sll = slash.getTotalLength(); slash.style.strokeDasharray = sll; slash.style.strokeDashoffset = sll;
+
+  // the focal iris opens from the "3) CV" line of the menu: measured before anything moves
+  const r3 = $("#mi3").getBoundingClientRect(), rr = $("#root").getBoundingClientRect();
+  const irisX = r3.left - rr.left + 150, irisY = r3.top - rr.top + r3.height / 2;
+
+  const tl = gsap.timeline({ paused: true });
+  const show = (id, t) => tl.set(id, { opacity: 1, visibility: "visible" }, t);
+  const hide = (id, t) => tl.set(id, { opacity: 0, visibility: "hidden" }, t);
+  const shot = Object.fromEntries(T.shots);
+  const D = T.length;
+
+  // ---------- always alive: the paper dots drift, the student breathes ----------
+  tl.fromTo("#dots", { x: 0, y: 0 }, { x: -40, y: -80, duration: D, ease: "sine.inOut" }, 0);
+
+  // ---------- the student: one layer; #stu places him (x, y, scale), #stuIn squashes on a pose swap (motif) ----------
+  // y = 0 stands him on the bottom edge (the cut-outs end at the waist); y = 1400 is off-screen below.
+  const poses = ["shocked", "shrug", "point", "crossed", "thumbs", "wink", "wave"];
+  gsap.set("#stu", { x: 0, y: 1400, scale: 1 });
+  const pose = (name, t) => { poses.forEach((p) => tl.set("#p_" + p, { opacity: p === name ? 1 : 0 }, t)); };
+  const pop = (name, t) => {
+    tl.to("#stuIn", { scaleY: 0.93, scaleX: 1.04, duration: 0.09, ease: "power2.in" }, t - 0.09);
+    pose(name, t);
+    tl.to("#stuIn", { scaleY: 1, scaleX: 1, duration: 0.32, ease: "back.out(1.4)" }, t);
+  };
+  const enter = (t, x, s, d = 0.6, ease = "power3.out") => {
+    tl.set("#stu", { x, y: 1400, scale: s }, t);
+    tl.to("#stu", { y: 0, duration: d, ease }, t + 0.01);
+  };
+  const leave = (t, d = 0.35) => tl.to("#stu", { y: 1400, duration: d, ease: "power2.in" }, t);
+
+  // ===== 1 · hook-a (0–1.6) =====
+  show("#s1", 0);
+  gsap.set("#h2", { opacity: 0 });
+  gsap.set(["#h1a", "#h1b", "#h1q"], { yPercent: 110 });
+  pose("shocked", 0);
+  gsap.set("#stu", { x: 120, scale: 0.95 });
+  tl.fromTo("#stu", { y: 1400 }, { y: 0, duration: 0.7, ease: "expo.out" }, 0.05);
+  tl.fromTo("#h1a", { yPercent: 110, scale: 1.25 }, { yPercent: 0, scale: 1, duration: 0.38, ease: "expo.out" }, 0.25);
+  tl.fromTo(["#h1b", "#h1q"], { yPercent: 110, scale: 1.25 }, { yPercent: 0, scale: 1, duration: 0.38, ease: "expo.out" }, 0.62);
+  tl.fromTo("#cam", { scale: 1 }, { scale: 1.035, duration: 2.9, ease: "sine.inOut" }, 0);
+  gsap.set("#nolap", { opacity: 0, scale: 0.6, transformOrigin: "50% 50%" });
+
+  // ===== 2 · hook-b (1.6–2.9): the words swap, the "?" stays =====
+  tl.to(["#h1a", "#h1b"], { yPercent: -110, duration: 0.22, ease: "power2.in" }, 1.55);
+  tl.to("#h1q", { opacity: 0, duration: 0.01 }, 1.77);
+  tl.set("#h2", { opacity: 1 }, 1.6);
+  tl.fromTo("#h2w", { yPercent: 110 }, { yPercent: 0, duration: 0.34, ease: "power2.out" }, 1.7);
+  tl.fromTo("#h2q", { yPercent: -110 }, { yPercent: 0, duration: 0.2, ease: "power2.out" }, 1.6);
+  tl.to("#nolap", { opacity: 1, scale: 1, duration: 0.3, ease: "back.out(1.6)" }, 1.85);
+  tl.to(slash, { strokeDashoffset: 0, duration: 0.25, ease: "power2.out" }, 2.12);
+  tl.fromTo("#nolap", { rotation: 0 }, { rotation: -6, duration: 0.7, ease: "sine.inOut" }, 2.2);
+
+  // ===== 3 · shop (2.9–4.7) =====
+  hide("#s1", shot.shop); show("#s3", shot.shop);
+  pop("shrug", shot.shop);
+  tl.to("#stu", { x: -250, scale: 0.9, duration: 0.5, ease: "power3.out" }, shot.shop);
+  gsap.set(["#h3a", "#h3b"], { xPercent: -110, opacity: 0 });
+  tl.to("#h3a", { xPercent: 0, opacity: 1, duration: 0.36, ease: "power4.out" }, shot.shop + 0.05);
+  tl.to("#h3b", { xPercent: 0, opacity: 1, duration: 0.36, ease: "power4.out" }, shot.shop + 0.18);
+  gsap.set("#shutter", { yPercent: -100 }); gsap.set("#closed", { y: -700, rotation: 0 }); gsap.set("#shop", { x: 360, opacity: 0 });
+  tl.to("#shop", { x: 0, opacity: 1, duration: 0.35, ease: "power3.out" }, shot.shop);
+  tl.to("#shutter", { yPercent: 0, duration: 0.45, ease: "power4.out" }, shot.shop + 0.2);
+  tl.to("#closed", { y: 0, duration: 0.3, ease: "power2.in" }, shot.shop + 0.55);
+  tl.fromTo("#closed", { rotation: 9 }, { rotation: 0, duration: 0.9, ease: "elastic.out(1, 0.5)" }, shot.shop + 0.85);
+  tl.fromTo("#cam", { scale: 1.02 }, { scale: 1.0, duration: 1.8, ease: "sine.inOut" }, shot.shop);
+  // split-stack: the shutter's slats become strips that open on the chat
+  const stT = shot.chat - 0.32;
+  for (let i = 0; i < 8; i++) {
+    tl.fromTo("#st" + i, { opacity: 1, x: i % 2 ? 1080 : -1080 }, { x: 0, duration: 0.26, ease: "power4.out", immediateRender: false }, stT + i * 0.02);
+  }
+  leave(stT, 0.3);
+  hide("#s3", shot.chat); show("#chat", shot.chat);
+  for (let i = 0; i < 8; i++) tl.to("#st" + i, { x: i % 2 ? -1080 : 1080, duration: 0.3, ease: "power3.in" }, shot.chat + 0.05 + i * 0.015);
+  for (let i = 0; i < 8; i++) tl.set("#st" + i, { opacity: 0 }, shot.chat + 0.6);
+
+  // ===== 4 · chat (4.7–8.55): type "express", send, the bubble becomes the world =====
+  gsap.set(["#sent"], { opacity: 0, y: 60, scale: 0.9, transformOrigin: "100% 100%" });
+  tl.fromTo("#cam", { scale: 1 }, { scale: 1.05, duration: 2.5, ease: "sine.inOut" }, shot.chat);
+  const typeIn = (sel, ph, caret, t0, step) => {
+    const ls = document.querySelectorAll(sel + " i");
+    if (ph) tl.set(ph, { opacity: 0 }, t0);
+    ls.forEach((l, i) => {
+      tl.set(l, { opacity: 1 }, t0 + i * step);
+      if (caret) tl.set(caret, { x: (l.offsetLeft + l.offsetWidth) }, t0 + i * step);
+    });
+    return ls.length * step;
+  };
+  gsap.set("#h4w", { yPercent: 110 }); gsap.set("#arr4", { opacity: 0, y: -40 });
+  tl.to("#h4w", { yPercent: 0, duration: 0.4, ease: "back.out(1.4)" }, shot.chat + 0.3);
+  tl.to("#arr4", { opacity: 1, y: 0, duration: 0.3, ease: "back.out(1.6)" }, shot.chat + 0.55);
+  tl.to("#arr4", { y: 36, duration: 0.45, ease: "sine.inOut", repeat: 3, yoyo: true }, shot.chat + 0.85);
+  tl.to(["#h4", "#arr4"], { opacity: 0, y: -60, duration: 0.25, ease: "power2.in" }, T.drop - 0.3);
+  gsap.set("#caret4", { opacity: 1 });
+  for (let k = 0; k < 4; k++) { tl.set("#caret4", { opacity: 0 }, shot.chat + 0.25 + k * 0.5); tl.set("#caret4", { opacity: 1 }, shot.chat + 0.5 + k * 0.5); }
+  const tEnd = typeIn("#ty4", "#ph4", "#caret4", shot.chat + 0.75, 0.14);
+  const sendT = T.drop - 0.3;
+  tl.to("#send", { scale: 0.86, duration: 0.08, ease: "power2.in" }, sendT - 0.08);
+  tl.to("#send", { scale: 1, duration: 0.25, ease: "back.out(2)" }, sendT);
+  tl.set(["#ty4 i", "#caret4"], { opacity: 0 }, sendT);
+  tl.set("#ph4", { opacity: 1 }, sendT);
+  tl.to("#sent", { opacity: 1, y: 0, scale: 1, duration: 0.25, ease: "power2.out" }, sendT);
+  // product-shape mask: the sent bubble grows into the blue world (on the drop)
+  tl.set("#flood", { opacity: 1, clipPath: "inset(1380px 60px 418px 668px round 40px 40px 12px 40px)" }, T.drop);
+  tl.to("#flood", { clipPath: "inset(0px 0px 0px 0px round 0px 0px 0px 0px)", duration: 0.5, ease: "power2.out" }, T.drop);
+  tl.fromTo("#rvlogo", { opacity: 0, scale: 0.82 }, { opacity: 1, scale: 1, duration: 0.5, ease: "power3.out" }, T.drop + 0.22);
+  tl.fromTo("#rvtag", { opacity: 0, scale: 1.7, rotation: -10 }, { opacity: 1, scale: 1, rotation: -4, duration: 0.32, ease: "power4.out" }, T.drop + 0.5);
+  tl.fromTo("#rvlogo", { y: 0 }, { y: -14, duration: 1.0, ease: "sine.inOut", immediateRender: false }, T.drop + 0.6);
+
+  // ===== 5 · menu (8.55–12.2) =====
+  tl.to("#chat", { yPercent: -100, duration: 0.45, ease: "power3.inOut" }, shot.menu - 0.2);
+  hide("#chat", shot.menu + 0.3); show("#menu", shot.menu - 0.2);
+  gsap.set("#menu .card", { yPercent: -30, opacity: 0 });
+  tl.to("#menu .card", { yPercent: 0, opacity: 1, duration: 0.5, ease: "power3.inOut" }, shot.menu - 0.05);
+  gsap.set(["#mt", "#mi1", "#mi2", "#mi3", "#mi4", "#mi5"], { opacity: 0, y: -20 });
+  ["#mt", "#mi1", "#mi2", "#mi3", "#mi4", "#mi5"].forEach((id, i) => tl.to(id, { opacity: 1, y: 0, duration: 0.35, ease: "power3.inOut" }, shot.menu + 0.3 + i * 0.22));
+  pose("point", shot.menu);
+  enter(shot.menu + 0.4, 300, 0.6);
+  tl.fromTo("#cam", { scale: 1 }, { scale: 1.03, duration: 3.6, ease: "sine.inOut" }, shot.menu);
+  tl.to("#hi3", { scaleX: 1, duration: 0.4, ease: "power2.out" }, shot.cv - 0.95);
+  leave(shot.cv - 0.5, 0.4);
+  // focal iris: scene 6 opens from the "3) CV" line
+  show("#s6", shot.cv - 0.3);
+  const iris = `${Math.round(irisX)}px ${Math.round(irisY)}px`;
+  tl.fromTo("#s6", { clipPath: `circle(0px at ${iris})` }, { clipPath: `circle(2300px at ${iris})`, duration: 0.55, ease: "power3.inOut", immediateRender: false }, shot.cv - 0.3);
+  tl.set("#s6", { zIndex: 2 }, shot.cv - 0.3);
+  hide("#menu", shot.cv + 0.3);
+
+  // ===== 6 · CV from a voice note (12.2–15.1): the waveform bars become the CV's lines =====
+  const s6 = shot.cv;
+  gsap.set("#s6", { backgroundColor: "#F6F2EA" });
+  gsap.set(["#k6"], { y: 40, opacity: 0 }); gsap.set("#h6w", { yPercent: 110 });
+  tl.to("#k6", { y: 0, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }, s6 + 0.1);
+  tl.to("#h6w", { yPercent: 0, duration: 0.4, ease: "back.out(1.4)" }, s6 + 0.25);
+  gsap.set("#vn", { scale: 0.6, opacity: 0, transformOrigin: "100% 100%" });
+  tl.to("#vn", { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.6)" }, s6 + 0.2);
+  document.querySelectorAll("#wave .bar6").forEach((b, i) => tl.fromTo(b, { scaleY: 0.15 }, { scaleY: 1, duration: 0.3, ease: "back.out(2)", immediateRender: false }, s6 + 0.35 + i * 0.012));
+  // build the 8 travelling bars from 8 waveform bars
+  const v2l = $("#v2l"); let vh = ""; const picks = [3, 6, 9, 12, 15, 18, 21, 24];
+  picks.forEach((bi, k) => { vh += `<div class="v2l" id="v${k}"></div>`; });
+  v2l.innerHTML = vh;
+  gsap.set("#doc6", { opacity: 0, y: 60 });
+  const docX = 240, docY = 800;
+  picks.forEach((bi, k) => {
+    const b = bars[bi], slot = lineSlots[k];
+    const tx = docX + slot.offsetLeft, ty = docY + slot.offsetTop, w = slot.offsetWidth;
+    const sx = 250 + b.x, sy = 560 + b.y;
+    gsap.set("#v" + k, { width: w, x: sx, y: sy, scaleX: 10 / w, scaleY: b.h / 13, opacity: 0 });
+    tl.set("#v" + k, { opacity: 1 }, s6 + 0.85);
+    tl.to("#v" + k, { x: tx, y: ty, scaleX: 1, scaleY: 1, backgroundColor: "#dfe4ee", duration: 0.7, ease: "power3.inOut" }, s6 + 0.9 + k * 0.05);
+    tl.set("#v" + k, { opacity: 0 }, s6 + 1.75);
+  });
+  tl.to("#wave .bar6", { opacity: 0.35, duration: 0.3 }, s6 + 0.9);
+  tl.to("#doc6", { opacity: 1, y: 0, duration: 0.5, ease: "power2.out" }, s6 + 1.0);
+  gsap.set("#p6", { scale: 0, rotation: -8 });
+  tl.to("#p6", { scale: 1, rotation: 4, duration: 0.35, ease: "back.out(2)" }, s6 + 1.75);
+  tl.fromTo("#cam", { scale: 1.0, y: 0 }, { scale: 1.04, y: -20, duration: 2.9, ease: "sine.inOut" }, s6);
+  hide("#s6", shot.letter);
+
+  // ===== 7 · letter from a text (15.1–17.6) =====
+  const s7 = shot.letter;
+  show("#s7", s7); tl.set("#s7", { zIndex: 2 }, s7);
+  gsap.set("#s7", { backgroundColor: "#F6F2EA" });
+  gsap.set("#k7", { x: -80, opacity: 0 }); gsap.set("#h7w", { yPercent: 110 });
+  tl.to("#k7", { x: 0, opacity: 1, duration: 0.32, ease: "power2.inOut" }, s7 + 0.05);
+  tl.to("#h7w", { yPercent: 0, duration: 0.36, ease: "power2.inOut" }, s7 + 0.18);
+  gsap.set("#ltmsg", { x: 300, opacity: 0 });
+  tl.to("#ltmsg", { x: 0, opacity: 1, duration: 0.35, ease: "power2.out" }, s7 + 0.1);
+  gsap.set("#letter", { rotationX: 88, transformPerspective: 1400, opacity: 0 });
+  tl.to("#ltmsg", { rotationX: -80, transformPerspective: 1400, opacity: 0, duration: 0.4, ease: "power2.inOut" }, s7 + 0.65);
+  tl.to("#letter", { rotationX: 0, opacity: 1, duration: 0.55, ease: "power2.inOut" }, s7 + 0.75);
+  tl.to(sig, { strokeDashoffset: 0, duration: 0.5, ease: "power1.inOut" }, s7 + 1.35);
+  gsap.set("#p7", { scale: 0, rotation: 8 });
+  tl.to("#p7", { scale: 1, rotation: -3, duration: 0.35, ease: "back.out(2)" }, s7 + 1.25);
+  tl.fromTo("#cam", { scale: 1.0, x: 0 }, { scale: 1.03, x: 10, duration: 2.5, ease: "sine.inOut" }, s7);
+  // paper fold out
+  tl.to("#letter", { rotationX: -92, duration: 0.32, ease: "power2.in", transformOrigin: "50% 100%" }, shot.hand - 0.32);
+  tl.to(["#p7", "#k7", "#h7"], { opacity: 0, duration: 0.2 }, shot.hand - 0.25);
+  hide("#s7", shot.hand);
+
+  // ===== 8 · handwriting → Word / PDF (17.6–21.35) =====
+  const s8 = shot.hand;
+  show("#s8", s8); tl.set("#s8", { zIndex: 2 }, s8);
+  gsap.set("#k8", { y: -60, opacity: 0 }); gsap.set("#h8w", { yPercent: -110 });
+  tl.to("#k8", { y: 0, opacity: 1, duration: 0.3, ease: "power2.out" }, s8 + 0.05);
+  tl.to("#h8w", { yPercent: 0, duration: 0.36, ease: "power2.out" }, s8 + 0.15);
+  gsap.set("#photo", { rotation: -6, y: -80, opacity: 0 });
+  tl.to("#photo", { y: 0, opacity: 1, duration: 0.4, ease: "power2.out" }, s8 + 0.1);
+  gsap.set("#typed", { clipPath: "inset(0px 0px 840px 0px)" });
+  gsap.set("#scanbar", { y: -20, opacity: 0 });
+  const sw0 = s8 + 0.8, swD = 1.6;
+  tl.to("#photo", { rotation: 0, duration: 0.5, ease: "power2.inOut" }, s8 + 0.45);
+  tl.set("#scanbar", { opacity: 1 }, sw0);
+  tl.to("#scanbar", { y: 840, duration: swD, ease: "steps(8)" }, sw0);
+  tl.to("#typed", { clipPath: "inset(0px 0px 0px 0px)", duration: swD, ease: "steps(8)" }, sw0);
+  tl.set("#scanbar", { opacity: 0 }, sw0 + swD);
+  gsap.set(["#c8a", "#c8b", "#p8"], { scale: 0, y: 20 });
+  tl.to("#p8", { scale: 1, y: 0, duration: 0.32, ease: "back.out(2)" }, sw0 + swD + 0.05);
+  tl.to("#c8a", { scale: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, sw0 + swD + 0.2);
+  tl.to("#c8b", { scale: 1, y: 0, duration: 0.3, ease: "back.out(2)" }, sw0 + swD + 0.32);
+  tl.fromTo("#cam", { scale: 1.0, y: 0 }, { scale: 1.035, y: 0, duration: 3.75, ease: "sine.inOut" }, s8);
+  hide("#s8", shot.deck);
+
+  // ===== 9 · defense deck (21.35–25.4): the slides fan out, then the cover fills the frame =====
+  const s9 = shot.deck;
+  show("#s9", s9); tl.set("#s9", { zIndex: 2 }, s9);
+  gsap.set("#k9", { x: 120, opacity: 0 }); gsap.set("#h9w", { xPercent: 60, opacity: 0 });
+  tl.to("#k9", { x: 0, opacity: 1, duration: 0.3, ease: "power4.out" }, s9 + 0.05);
+  tl.to("#h9w", { xPercent: 0, opacity: 1, duration: 0.4, ease: "power4.out" }, s9 + 0.15);
+  const fan = [["#sl4", -16, -170, 40], ["#sl3", -7, -60, 18], ["#sl2", 4, 60, 6], ["#cover", 12, 150, 0]];
+  fan.forEach(([id], i) => gsap.set(id, { x: 900, y: 40, rotation: 0, opacity: 0 }));
+  fan.forEach(([id, r, x, y], i) => tl.to(id, { x, y, rotation: r, opacity: 1, duration: 0.5, ease: "power4.out" }, s9 + 0.25 + i * 0.09));
+  // surprise: scale jump into the cover
+  const jump = s9 + 1.55;
+  tl.to(["#sl4", "#sl3", "#sl2"], { x: -1400, duration: 0.45, ease: "power4.in", stagger: 0.04 }, jump);
+  tl.to("#cover", { x: 0, y: 0, rotation: 0, scale: 1.3, duration: 0.55, ease: "power4.out" }, jump + 0.15);
+  gsap.set(["#p9", "#ex9"], { opacity: 0, y: 24 });
+  tl.to(["#p9", "#ex9"], { opacity: 1, y: 0, duration: 0.35, ease: "power4.out", stagger: 0.08 }, jump + 0.6);
+  tl.fromTo("#cam", { scale: 1.0 }, { scale: 1.05, duration: 4.05, ease: "sine.inOut" }, s9);
+  // match cut: the cover becomes the first page photo of scene 10
+  tl.to(["#p9", "#ex9", "#k9", "#h9"], { opacity: 0, duration: 0.2 }, shot.scan - 0.35);
+  tl.to("#cover", { scaleX: 0.737 * 1.0, scaleY: 1.73, rotation: -8, y: -30, duration: 0.35, ease: "power3.in" }, shot.scan - 0.35);
+  hide("#s9", shot.scan);
+
+  // ===== 10 · photos → one clean PDF (25.4–29.2) =====
+  const s10 = shot.scan;
+  show("#s10", s10); tl.set("#s10", { zIndex: 2 }, s10);
+  gsap.set(["#k10", "#h10"], { zIndex: 8 });   // the dropping photos pass behind the headline
+  gsap.set("#s10", { backgroundColor: "#F6F2EA" });
+  gsap.set("#k10", { y: -50, opacity: 0 }); gsap.set("#h10w", { yPercent: -110 });
+  tl.to("#k10", { y: 0, opacity: 1, duration: 0.3, ease: "sine.inOut" }, s10 + 0.2);
+  tl.to("#h10w", { yPercent: 0, duration: 0.38, ease: "sine.inOut" }, s10 + 0.3);
+  const pp = [["#pp1", -8, 0, 0], ["#pp2", 7, 40, 30], ["#pp3", -3, -30, 50], ["#pp4", 10, 30, 70]];
+  gsap.set("#pp1", { rotation: -8, x: 0, y: 0 });
+  pp.slice(1).forEach(([id, r, x, y]) => gsap.set(id, { rotation: r * 2, x, y: -1500 }));
+  pp.slice(1).forEach(([id, r, x, y], i) => tl.to(id, { rotation: r, y, duration: 0.6, ease: "sine.inOut" }, s10 + 0.15 + i * 0.25));
+  // reverse stacking so the newest drops on top: set z
+  ["#pp1", "#pp2", "#pp3", "#pp4"].forEach((id, i) => gsap.set(id, { zIndex: 1 + i }));
+  const sq = s10 + 1.55;
+  tl.to(".pp .tbl", { opacity: 0, duration: 0.4, ease: "sine.inOut" }, sq);
+  ["#pp1", "#pp2", "#pp3", "#pp4"].forEach((id, i) => tl.to(id, { rotation: 0, x: (3 - i) * 12, y: (3 - i) * 12, duration: 0.55, ease: "power3.inOut" }, sq + i * 0.05));
+  tl.fromTo("#pdf", { opacity: 0, scale: 1.6, rotation: 12 }, { opacity: 1, scale: 1, rotation: 6, duration: 0.3, ease: "power4.out", immediateRender: false }, sq + 0.65);
+  gsap.set("#p10", { scale: 0, y: 20 });
+  tl.to("#p10", { scale: 1, y: 0, duration: 0.32, ease: "back.out(2)" }, sq + 0.85);
+  tl.fromTo("#cam", { scale: 1.0 }, { scale: 1.03, duration: 3.3, ease: "sine.inOut" }, s10);
+  // speed ramp out: the stack rushes left
+  tl.to(["#pp1", "#pp2", "#pp3", "#pp4", "#pdf", "#p10", "#k10", "#h10"], { x: "-=1500", duration: 0.45, ease: "expo.in" }, shot.proof - 0.42);
+  hide("#s10", shot.proof);
+
+  // ===== 11 · proof (29.2–36.3): see it first, pay, the watermark peels off =====
+  const s11 = shot.proof;
+  show("#s11", s11); tl.set("#s11", { zIndex: 2 }, s11);
+  gsap.set("#s11", { backgroundColor: "#F6F2EA" });
+  gsap.set("#doc11", { x: 1300, rotation: -3 });
+  tl.to("#doc11", { x: 0, duration: 0.6, ease: "expo.out" }, s11);
+  gsap.set(["#h11a", "#h11b"], { yPercent: 110 });
+  tl.to("#h11a", { yPercent: 0, duration: 0.42, ease: "expo.out" }, s11 + 0.25);
+  tl.to("#h11b", { yPercent: 0, duration: 0.42, ease: "expo.out" }, s11 + 0.4);
+  gsap.set("#tape", { scaleX: 0 });
+  tl.to("#tape", { scaleX: 1, duration: 0.4, ease: "power2.out" }, s11 + 0.45);
+  gsap.set("#sub11", { opacity: 0, y: 20 });
+  tl.to("#sub11", { opacity: 1, y: 0, duration: 0.4, ease: "power2.out" }, T.vo[10].at + 0.1);
+  gsap.set("#b11k", { scale: 0.4, opacity: 0, transformOrigin: "0% 100%" });
+  tl.to("#b11k", { scale: 1, opacity: 1, duration: 0.35, ease: "back.out(1.4)" }, s11 + 1.1);
+  gsap.set("#b11u", { scale: 0.4, opacity: 0, transformOrigin: "100% 100%" });
+  tl.to("#b11u", { scale: 1, opacity: 1, duration: 0.32, ease: "back.out(1.6)" }, T.peel - 1.2);
+  // the student judges the preview, then thumbs up
+  pose("crossed", s11);
+  enter(s11 + 0.3, 330, 0.64, 0.55, "power2.out");
+  // rack in towards the document
+  tl.fromTo("#cam", { scale: 1.0, x: 0, y: 0 }, { scale: 1.06, x: 50, y: 40, duration: T.peel - s11, ease: "sine.inOut" }, s11);
+  // the peel
+  const P = T.peel;
+  tl.set("#curl", { opacity: 1 }, P);
+  tl.fromTo("#tapeT", { clipPath: "polygon(0% 0%, 100% 0%, 100% 100%, 0% 100%)" }, { clipPath: "polygon(0% 0%, 34% 0%, 30% 100%, 0% 100%)", duration: 0.55, ease: "power2.in", immediateRender: false }, P);
+  tl.fromTo("#curl", { x: 0 }, { x: -520, duration: 0.55, ease: "power2.in", immediateRender: false }, P);
+  tl.to("#tape", { y: -260, x: -90, rotation: -38, opacity: 0, duration: 0.42, ease: "power2.in" }, P + 0.5);
+  tl.fromTo("#glint", { x: 0 }, { x: 1150, duration: 0.6, ease: "power2.inOut", immediateRender: false }, P + 0.75);
+  pop("thumbs", P + 0.85);
+  gsap.set("#done11", { scale: 0, y: 20 });
+  tl.to("#done11", { scale: 1, y: 0, duration: 0.35, ease: "back.out(2)" }, P + 1.0);
+  tl.to("#cam", { scale: 1.02, x: 0, y: 0, duration: 2.2, ease: "sine.inOut" }, P + 0.2);
+
+  // ===== 12 · CTA (36.3–40.6) =====
+  const s12 = shot.cta;
+  show("#s12", s12 - 0.25); tl.set("#s12", { zIndex: 3 }, s12 - 0.25);
+  tl.fromTo("#s12", { x: 1080 }, { x: 0, duration: 0.45, ease: "expo.out", immediateRender: false }, s12 - 0.25);
+  pop("wink", s12);
+  tl.to("#stu", { x: 260, scale: 0.6, duration: 0.5, ease: "power3.out" }, s12 - 0.1);
+  hide("#s11", s12 + 0.25);
+  gsap.set(["#h12a", "#h12b", "#h12c"], { xPercent: -40, opacity: 0 });
+  ["#h12a", "#h12b", "#h12c"].forEach((id, i) => tl.to(id, { xPercent: 0, opacity: 1, duration: 0.4, ease: "expo.out" }, s12 + 0.15 + i * 0.12));
+  gsap.set("#wacard", { y: 80, opacity: 0 });
+  tl.to("#wacard", { y: 0, opacity: 1, duration: 0.4, ease: "expo.out" }, s12 + 0.45);
+  const digits = document.querySelectorAll("#num12 i");
+  gsap.set(digits, { opacity: 0, y: 30 });
+  digits.forEach((d, i) => tl.to(d, { opacity: 1, y: 0, duration: 0.16, ease: "expo.out" }, s12 + 0.7 + i * 0.055));
+  gsap.set(["#bar12", "#send12"], { y: 60, opacity: 0 });
+  tl.to(["#bar12", "#send12"], { y: 0, opacity: 1, duration: 0.35, ease: "expo.out" }, s12 + 1.6);
+  typeIn("#ty12", null, null, s12 + 2.0, 0.12);
+  tl.fromTo("#cam", { scale: 1.0 }, { scale: 1.025, duration: 4.3, ease: "sine.inOut" }, s12);
+
+  // ===== 13 · end card (40.6–45): "EXPRESS" opens like a window =====
+  const s13 = shot.end;
+  show("#s13", s13 - 0.2); tl.set("#s13", { zIndex: 1 }, s13 - 0.2);
+  tl.to(["#h12", "#wacard", "#bar12", "#send12"], { opacity: 0, duration: 0.2, ease: "power2.in" }, s13 - 0.35);
+  leave(s13 - 0.35, 0.3);
+  hide("#s12", s13 - 0.15);
+  tl.set("#mask13", { opacity: 1 }, s13 - 0.15);
+  // zoom through the stem of the first letter, so the window keeps opening until it fills the frame
+  // (text inside a <mask> has no layout box, so measure it with a canvas in the same font)
+  const mctx = document.createElement("canvas").getContext("2d");
+  mctx.font = "800 230px Poppins";
+  const wAll = mctx.measureText("EXPRESS").width, wE = mctx.measureText("E").width;
+  const ox = 540 - wAll / 2 + wE * 0.24, oy = 1060 - 230 * 0.36;   // inside the stem of the "E"
+  // scale through the stem while steering it to the centre; Chrome drops glyphs that get too big, so the
+  // zoom stops at 34x and the blue fades over the last frames
+  tl.fromTo("#mtext", { scale: 1, x: 0 }, { scale: 34, x: 540 - ox, svgOrigin: `${ox.toFixed(1)} ${oy.toFixed(1)}`, duration: 0.8, ease: "expo.in", immediateRender: false }, s13 - 0.1);
+  tl.fromTo("#mblue", { opacity: 1 }, { opacity: 0, duration: 0.14, ease: "power1.in", immediateRender: false }, s13 + 0.56);
+  tl.set("#mask13", { opacity: 0 }, s13 + 0.72);
+  gsap.set("#lg13", { opacity: 0, scale: 0.9 });
+  tl.to("#lg13", { opacity: 1, scale: 1, duration: 0.6, ease: "power3.inOut" }, s13 + 0.5);
+  gsap.set("#tag13", { opacity: 0, y: 30, rotation: -3 });
+  tl.to("#tag13", { opacity: 1, y: 0, duration: 0.45, ease: "power3.out" }, s13 + 0.9);
+  gsap.set(["#e1", "#e2", "#e3"], { opacity: 0, y: 26 });
+  ["#e1", "#e2", "#e3"].forEach((id, i) => tl.to(id, { opacity: 1, y: 0, duration: 0.45, ease: "power3.inOut" }, s13 + 1.15 + i * 0.18));
+  pose("wave", s13 + 0.6);
+  enter(s13 + 0.6, 0, 0.55);
+  tl.fromTo("#stuIn", { rotation: 0 }, { rotation: 1.5, duration: 1.5, ease: "sine.inOut", repeat: 1, yoyo: true, immediateRender: false }, s13 + 1.3);
+  tl.fromTo("#cam", { scale: 1.0 }, { scale: 1.025, duration: D - s13, ease: "sine.inOut" }, s13);
+  tl.set({}, {}, D);
+
+  window.__timelines = window.__timelines || {};
+  window.__timelines["main"] = tl;
+});
+</script>
+</body>
+</html>

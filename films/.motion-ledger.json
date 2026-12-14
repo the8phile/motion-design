@@ -110,6 +110,61 @@
         "power3.inOut",
         "sine.inOut"
       ]
+    },
+    {
+      "name": "kopia-express",
+      "date": "2026-12-14",
+      "themes": [
+        "062"
+      ],
+      "transitions": [
+        "type-carry",
+        "motif:pose-pop",
+        "split-stack",
+        "product-shape-mask",
+        "focal-iris",
+        "motif:cut",
+        "paper-fold",
+        "motif:cut",
+        "match-cut-shape",
+        "speed-ramp",
+        "motif:pose-pop",
+        "text-mask"
+      ],
+      "new_components": [
+        "voice-to-lines",
+        "watermark-peel"
+      ],
+      "entrances": [
+        "word-slam",
+        "word-swap",
+        "strike-through",
+        "typing",
+        "line-cascade",
+        "waveform-rise",
+        "bubble-unfold",
+        "scan-sweep",
+        "card-fan",
+        "photo-drop",
+        "tape-lay",
+        "number-tick",
+        "logo-copy-slide"
+      ],
+      "eases": [
+        "expo.out",
+        "power2.out",
+        "power4.out",
+        "power2.out",
+        "power3.inOut",
+        "back.out",
+        "power2.inOut",
+        "steps(8)",
+        "power4.out",
+        "sine.inOut",
+        "power2.out",
+        "expo.out",
+        "power3.inOut"
+      ]
     }
   ]
 }

@@ -4,7 +4,7 @@ format: 1080x1920
 duration: 45s
 audio: voice                   # voice-over (EN and FR) + original music bed + warm SFX
 loop: false
-theme: "TBD at the theme gate (candidates: 062 Mascot Agent, 089 Pop-Art Ben-Day, 055 Bento Grid)"
+theme: "062 Mascot Agent (adapted: warm paper + dot grid, the 3D student as narrator); chosen at the theme gate over 089 and 055"
 ---
 
 # Kopia — Express ("See it first")
